@@ -1,0 +1,19 @@
+{
+  "name": "juiceit",
+  "version": "0.1.0",
+  "description": "Give your AI agent a sense of feel. Measure how an app responds to a tap, fix the flat moments, prove it with a before/after clip.",
+  "type": "module",
+  "bin": { "juiceit": "bin/juiceit.js" },
+  "exports": { ".": "./src/index.js", "./runtime": "./runtime/juice.js" },
+  "files": ["bin", "src", "runtime", "skills", "demo"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node bin/juiceit.js compare demo/orchard/before.html demo/orchard/after.html --do click@160,200 --do click@448,330 --do click@640,460 --clip media/orchard.mp4"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "playwright-core": "^1.63.0", "pngjs": "^7.0.0" },
+  "keywords": ["agent-skills", "claude-code", "codex", "cursor", "game-feel", "juice", "microinteractions", "animation", "ui"],
+  "repository": { "type": "git", "url": "git+https://github.com/reyco1/juiceit.git" },
+  "author": "Rey (https://github.com/reyco1)",
+  "license": "MIT"
+}

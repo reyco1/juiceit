@@ -1,0 +1,13 @@
+{
+    "name": "juiceit",
+    "owner": {
+        "name": "reyco1"
+    },
+    "plugins": [
+        {
+            "name": "juiceit",
+            "source": "./",
+            "description": "Give your agent a sense of feel. Say: juice this."
+        }
+    ]
+}

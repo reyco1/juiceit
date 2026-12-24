@@ -1,0 +1,10 @@
+{
+    "name": "juiceit",
+    "version": "0.1.0",
+    "description": "Measure how an app responds to a tap, fix the flat moments, prove it with a before/after clip.",
+    "author": {
+        "name": "reyco1"
+    },
+    "repository": "https://github.com/reyco1/juiceit",
+    "license": "MIT"
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Orchard (after)</title>
+<style>html,body{margin:0;height:100%;background:#fbe9c6;display:grid;place-items:center}canvas{display:block;max-width:100vw}</style>
+<canvas id="c" width="800" height="600"></canvas>
+<script src="../../runtime/juice.js"></script>
+<script>
+const g = c.getContext('2d');
+const COLORS = ['#e4572e', '#f3a712', '#8fb339', '#7b2d59'];
+let picked = 0, fruit = [];
+for (let r = 0; r < 3; r++) for (let q = 0; q < 6; q++)
+  fruit.push({ x: 160 + q * 96, y: 200 + r * 130, color: COLORS[(q * 2 + r) % 4], phase: Math.random() * 6 });
+
+function drawFruit(x, y, color, s = 1, sx = 1, sy = 1) {
+  g.save(); g.translate(x, y); g.scale(s * sx, s * sy);
+  g.fillStyle = color; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill();
+  g.fillStyle = '#ffffff55'; g.beginPath(); g.ellipse(-12, -14, 9, 6, -.7, 0, 7); g.fill();
+  g.strokeStyle = '#5b3a1e'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -33); g.lineTo(4, -46); g.stroke();
+  g.fillStyle = '#4f772d'; g.beginPath(); g.ellipse(15, -45, 12, 6, -.4, 0, 7); g.fill();
+  g.restore();
+}
+function sky() {
+  g.fillStyle = '#fbe9c6'; g.fillRect(-40, -40, 880, 680);
+  g.fillStyle = '#e9c98a'; for (let r = 0; r < 3; r++) g.fillRect(90, 238 + r * 130, 620, 10);
+}
+const cam = juice.trauma({ max: 12 }), scoreSize = juice.spring(1);
+let bits = [], ghosts = [], held = null, last = 0, streak = 0;
+
+function draw(now) {
+  const dt = Math.min(.033, (now - last) / 1000); last = now;
+  const { x, y } = cam.step(dt);
+  g.save(); g.translate(x, y); sky();
+
+  const s = scoreSize.step(dt);
+  g.save(); g.translate(400, 75); g.scale(s, s);
+  g.fillStyle = '#5b3a1e'; g.font = '700 44px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(picked, 0, 15); g.restore();
+
+  for (const f of fruit) {
+    f.push = f.push || juice.spring(0);
+    const p = f.push.step(dt), h = f === held;
+    drawFruit(f.x + p * (f.dir || 0), f.y + Math.sin(now / 600 + f.phase) * 2, f.color, 1, h ? 1.12 : 1, h ? .84 : 1);
+  }
+  for (const k of ghosts) {                       // the picked fruit swells, then vanishes
+    k.t += dt; const q = Math.min(1, k.t / .12);
+    g.globalAlpha = 1 - q * q; drawFruit(k.x, k.y, '#fff', 1 + .55 * (1 - (1 - q) ** 3)); g.globalAlpha = 1;
+  }
+  ghosts = ghosts.filter((k) => k.t < .12);
+  for (const b of bits) {
+    b.t += dt; b.vx *= .93; b.vy = b.vy * .93 + 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    const q = Math.max(0, 1 - b.t / b.life);
+    g.fillStyle = b.color; g.beginPath(); g.arc(b.x, b.y, b.r * q, 0, 7); g.fill();
+  }
+  bits = bits.filter((b) => b.t < b.life);
+  g.restore();
+  requestAnimationFrame(draw);
+}
+const at = (e) => fruit.find((f) => Math.hypot(f.x - e.offsetX, f.y - e.offsetY) < 40);
+c.addEventListener('pointerdown', (e) => { held = at(e) || null; if (held) juice.sound('tick'); });
+addEventListener('pointerup', () => { held = null; });
+c.addEventListener('click', (e) => {
+  const f = at(e); if (!f) return;
+  fruit.splice(fruit.indexOf(f), 1);
+  picked++; streak++;
+  ghosts.push({ x: f.x, y: f.y, t: 0 });
+  cam.hit(.55); scoreSize.kick(9);
+  juice.sound('pop', { pitch: 1 + Math.min(streak, 12) * .06 }); juice.buzz(15);
+  if (!juice.calm()) for (let i = 0; i < 22; i++) {
+    const a = Math.random() * 6.28, v = 200 + Math.random() * 520;
+    bits.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: 4 + Math.random() * 9, color: i % 4 ? f.color : '#fff', t: 0, life: .35 + Math.random() * .3 });
+  }
+  for (const n of fruit) {                        // neighbors get knocked aside
+    const d = Math.hypot(n.x - f.x, n.y - f.y);
+    if (d < 150 && n.push) { n.dir = Math.sign(n.x - f.x) || 0; n.push.kick(260); }
+  }
+});
+requestAnimationFrame(draw);
+</script>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Checkout (after)</title>
+<style>
+body{margin:0;height:100vh;display:grid;place-items:center;background:#e8edf0;font:17px system-ui,sans-serif;color:#17313e}
+main{width:380px;background:#fff;border-radius:14px;padding:28px}
+h1{font-size:24px;margin:0 0 4px}p{margin:0 0 22px;color:#4c6572}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+button{font:600 17px system-ui,sans-serif;border:0;border-radius:10px;padding:14px 18px;background:#dbe5ea;color:#17313e;cursor:pointer}
+#buy{width:100%;background:#17313e;color:#fff}#like[aria-pressed=true]{background:#ffd9d1;color:#b3261e}
+output{display:inline-block;min-width:32px;text-align:center;font-weight:700}
+</style>
+<main><h1>Canvas tote</h1><p>Heavy cotton. $32</p>
+<div class="row"><span><button id="more" data-juice="tick">Add one</button> <output id="n">1</output></span>
+<button id="like" aria-pressed="false" data-juice="pop">Save</button></div>
+<button id="buy" data-juice="burst win">Add to cart</button></main>
+<script src="../../runtime/juice.js"></script>
+<script>
+more.onclick = () => { n.value = +n.value + 1; juice.pop(n, 2.5); };
+like.onclick = () => { const on = like.ariaPressed !== 'true'; like.ariaPressed = on; like.textContent = on ? 'Saved' : 'Save'; };
+buy.onclick = () => { buy.textContent = 'Added'; };
+</script></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Orchard (before)</title>
+<style>html,body{margin:0;height:100%;background:#fbe9c6;display:grid;place-items:center}canvas{display:block;max-width:100vw}</style>
+<canvas id="c" width="800" height="600"></canvas>
+<script>
+const g = c.getContext('2d');
+const COLORS = ['#e4572e', '#f3a712', '#8fb339', '#7b2d59'];
+let picked = 0, fruit = [];
+for (let r = 0; r < 3; r++) for (let q = 0; q < 6; q++)
+  fruit.push({ x: 160 + q * 96, y: 200 + r * 130, color: COLORS[(q * 2 + r) % 4], phase: Math.random() * 6 });
+
+function drawFruit(x, y, color, s = 1, sx = 1, sy = 1) {
+  g.save(); g.translate(x, y); g.scale(s * sx, s * sy);
+  g.fillStyle = color; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill();
+  g.fillStyle = '#ffffff55'; g.beginPath(); g.ellipse(-12, -14, 9, 6, -.7, 0, 7); g.fill();
+  g.strokeStyle = '#5b3a1e'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -33); g.lineTo(4, -46); g.stroke();
+  g.fillStyle = '#4f772d'; g.beginPath(); g.ellipse(15, -45, 12, 6, -.4, 0, 7); g.fill();
+  g.restore();
+}
+function sky() {
+  g.fillStyle = '#fbe9c6'; g.fillRect(-40, -40, 880, 680);
+  g.fillStyle = '#e9c98a'; for (let r = 0; r < 3; r++) g.fillRect(90, 238 + r * 130, 620, 10);
+}
+function draw(now) {
+  sky();
+  g.fillStyle = '#5b3a1e'; g.font = '700 44px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(picked, 400, 90);
+  for (const f of fruit) drawFruit(f.x, f.y + Math.sin(now / 600 + f.phase) * 2, f.color);
+  requestAnimationFrame(draw);
+}
+c.addEventListener('click', (e) => {
+  const i = fruit.findIndex((f) => Math.hypot(f.x - e.offsetX, f.y - e.offsetY) < 40);
+  if (i < 0) return;
+  fruit.splice(i, 1);
+  picked++;
+});
+requestAnimationFrame(draw);
+</script>
