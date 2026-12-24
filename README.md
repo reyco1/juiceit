@@ -1,8 +1,10 @@
-<p align="center"><img src="media/banner.svg" width="100%" alt="juiceit. A fingertip taps the fruit dotting each letter. The fruit bursts and the letters jump."></p>
+<p align="center"><a href="https://reyco1.github.io/juiceit/"><img src="media/banner.svg" width="100%" alt="juiceit. A fingertip taps the fruit dotting each letter. The fruit bursts and the letters jump."></a></p>
 
 <h3 align="center">Your AI agent can build an app that works.<br>It cannot tell that it feels dead.</h3>
 
 <p align="center">juiceit taps your app, scores how it feels, fixes the flat moments and shows you the before and after.</p>
+
+<h3 align="center"><a href="https://reyco1.github.io/juiceit/">Tap the demo and feel the difference</a></h3>
 
 <p align="center"><img src="media/orchard.gif" width="100%" alt="The same three taps in two versions of a fruit picking game. Before: fruit disappears. After: fruit bursts, neighbors jump, sound and haptics fire."></p>
 
@@ -93,7 +95,7 @@ None of them make sound or vibrate, and a switch usually should not, so 85 is th
 
 ## This README scores 0 / 100
 
-We ran juiceit on the banner at the top. It moves on its own, but tap it and nothing happens, so it gets nothing. GitHub does not let a README react to you, and the tool is not fooled by decoration.
+We ran juiceit on the banner at the top. It moves on its own, but tap it and nothing happens, so it gets nothing. GitHub does not let a README react to you, and the tool is not fooled by decoration. [This page can react](https://reyco1.github.io/juiceit/), so go tap that instead.
 
 Your app has no such excuse.
 

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>juiceit: tap the fruit, then flip the switch</title>
+<meta name="description" content="The same game twice. One feels dead, one feels good. juiceit teaches your AI agent the difference.">
+<meta property="og:title" content="Tap the fruit. Then flip the switch.">
+<meta property="og:description" content="The same game twice. One feels dead, one feels good. juiceit teaches your AI agent the difference.">
+<meta property="og:image" content="https://reyco1.github.io/juiceit/media/social.png">
+<meta property="og:url" content="https://reyco1.github.io/juiceit/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbe9c6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='18' r='12' fill='%23e4572e'/><path d='M16 7 18 2' stroke='%235b3a1e' stroke-width='2.5' stroke-linecap='round'/></svg>">
+<style>
+@font-face { font-family: Lilita; src: url(media/lilita-one.woff2) format('woff2'); font-display: swap; }
+:root { --ink: #4a2c14; --cream: #fbe9c6; --shelf: #e9c98a; --hot: #c9401a; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--cream); color: var(--ink); font: 500 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  height: 100dvh; display: flex; flex-direction: column; overflow: hidden; -webkit-tap-highlight-color: transparent;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px 0; }
+h1 { font: 400 32px/1 Lilita, system-ui, sans-serif; color: var(--hot); margin: 0; }
+nav { display: flex; gap: 8px; }
+button, .link { font: 600 16px system-ui, sans-serif; color: var(--ink); background: var(--shelf); border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#stage { flex: 1; min-height: 0; position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
+canvas:focus-visible { outline-offset: -4px; }
+footer { padding: 0 20px 18px; display: grid; gap: 14px; justify-items: center; text-align: center; }
+#hint { font: 400 26px/1.15 Lilita, system-ui, sans-serif; margin: 0; min-height: 2.3em; display: grid; place-items: center; max-width: 22em; text-wrap: balance; }
+#mode { background: none; padding: 0; gap: 16px; font-size: 20px; min-height: 60px; border-radius: 30px; }
+#mode b { font-weight: 700; opacity: .7; width: 4em; } #mode b:first-child { text-align: right; } #mode b:last-child { text-align: left; }
+#track { width: 112px; height: 60px; border-radius: 30px; background: #b59f70; padding: 6px; display: block; }
+#knob { display: block; width: 48px; height: 48px; border-radius: 50%; background: #fff; }
+#mode[aria-checked=false] b:first-child, #mode[aria-checked=true] b:last-child { opacity: 1; }
+[aria-checked=true] #track { background: var(--hot); } [aria-checked=true] #knob { transform: translateX(52px); }
+#score { margin: 0; } #score strong { font-variant-numeric: tabular-nums; }
+#get { display: flex; align-items: center; gap: 8px; background: #fff7e6; border-radius: 14px; padding: 6px 6px 6px 16px; max-width: 100%; }
+#get code { font: 500 14px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; text-align: left; }
+#copy { background: var(--hot); color: #fff; min-width: 92px; }
+@media (prefers-reduced-motion: no-preference) {
+  .juiced #track { transition: background .25s; } .juiced #knob { transition: transform .38s cubic-bezier(.2,1.6,.4,1); }
+}
+button, .link { white-space: nowrap; }
+@media (max-width: 360px) { h1 { font-size: 26px; } header button, .link { font-size: 14px; padding: 0 11px; } #get code { font-size: 12px; } }
+@media (max-height: 620px) { #hint { font-size: 20px; } #score { display: none; } #mode { min-height: 48px; } #track { height: 48px; width: 88px; } #knob { width: 36px; height: 36px; } [aria-checked=true] #knob { transform: translateX(40px); } footer { gap: 8px; padding-bottom: 10px; } }
+</style>
+</head>
+<body>
+<header><h1>juiceit</h1>
+<nav><button id="sound" aria-pressed="true">Sound on</button><a class="link" id="gh" href="https://github.com/reyco1/juiceit">GitHub</a></nav></header>
+<div id="stage"><canvas id="c" tabindex="0" role="button" aria-label="Pick a fruit"></canvas></div>
+<footer>
+  <p id="hint" aria-live="polite">Tap the fruit.</p>
+  <button id="mode" role="switch" aria-checked="false" aria-label="Juice"><b>Flat</b><span id="track"><span id="knob"></span></span><b>Juiced</b></button>
+  <p id="score">juiceit scores this version <strong id="points">35</strong> out of 100</p>
+  <div id="get"><code>npx github:reyco1/juiceit install</code><button id="copy">Copy</button></div>
+</footer>
+<script src="runtime/juice.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
+const COLORS = ['#e4572e', '#f3a712', '#8fb339', '#7b2d59'], SCORES = { flat: 35, juiced: 100 };
+let W, H, R, fruit = [], bits = [], ghosts = [], picked = 0, juiced = false, held = null, streak = 0, lastPick = -9, time = 0, last = 0;
+const taps = { flat: 0, juiced: 0 }, cam = juice.trauma({ max: 12 }), big = juice.spring(1);
+
+function layout() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+  const span = Math.min(W - 24, 900), top = 78;
+  const cols = Math.max(3, Math.min(8, Math.floor(span / 88))), rows = Math.max(1, Math.min(5, Math.floor((H - top) / 92)));
+  const gx = span / cols, gy = (H - top) / rows;
+  R = Math.min(38, gx * .4, gy * .34);
+  fruit = [];
+  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) fruit.push({ x: (W - span) / 2 + gx * (q + .5), y: top + gy * (r + .56), row: r,
+    color: COLORS[(q * 2 + r * 3 + (q >> 1)) % 4], phase: (q * 7 + r * 5) % 6, gone: 0, born: -9, dir: 0, push: juice.spring(0) });
+  held = null;
+}
+function drawFruit(x, y, color, s = 1, sx = 1, sy = 1) {
+  const k = R / 36 * s;
+  g.save(); g.translate(x, y); g.scale(k * sx, k * sy);
+  g.fillStyle = color; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill();
+  g.fillStyle = '#ffffff55'; g.beginPath(); g.ellipse(-12, -14, 9, 6, -.7, 0, 7); g.fill();
+  g.strokeStyle = '#5b3a1e'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -33); g.lineTo(4, -46); g.stroke();
+  g.fillStyle = '#4f772d'; g.beginPath(); g.ellipse(15, -45, 12, 6, -.4, 0, 7); g.fill();
+  g.restore();
+}
+function draw(now) {
+  const dt = Math.min(.033, (now - last) / 1000 || 0); last = now; time += dt;
+  g.clearRect(0, 0, W, H); g.save();
+  const { x, y } = cam.step(dt); g.translate(x, y);
+  g.fillStyle = '#e9c98a';
+  for (const y0 of new Set(fruit.map((f) => f.y))) { g.beginPath(); g.roundRect(fruit[0].x - R * 1.4, y0 + R + 2, W - 2 * (fruit[0].x - R * 1.4), 8, 4); g.fill(); }
+  const s = big.step(dt);
+  g.save(); g.translate(W / 2, 42); g.scale(s, s); g.fillStyle = '#4a2c14'; g.font = '46px Lilita, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(picked, 0, 0); g.restore();
+  for (const f of fruit) {
+    const p = f.push.step(dt);
+    if (f.gone) { if (time < f.gone) continue; f.gone = 0; f.born = juiced && !juice.calm() ? time : -9; }
+    const age = (time - f.born) / .38, grow = age >= 1 ? 1 : 1 + 2.7 * (age - 1) ** 3 + 1.7 * (age - 1) ** 2;
+    const h = juiced && f === held;
+    drawFruit(f.x + p * f.dir, f.y + Math.sin(now / 600 + f.phase) * 1.5, f.color, Math.max(0, grow), h ? 1.14 : 1, h ? .82 : 1);
+  }
+  for (const k of ghosts) { k.t += dt; const q = Math.min(1, k.t / .12); g.globalAlpha = 1 - q * q; drawFruit(k.x, k.y, '#fff', 1 + .6 * (1 - (1 - q) ** 3)); g.globalAlpha = 1; }
+  ghosts = ghosts.filter((k) => k.t < .12);
+  for (const b of bits) {
+    b.t += dt; b.vx *= .93; b.vy = b.vy * .93 + 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    g.fillStyle = b.color; g.beginPath(); g.arc(b.x, b.y, b.r * Math.max(0, 1 - b.t / b.life), 0, 7); g.fill();
+  }
+  bits = bits.filter((b) => b.t < b.life);
+  g.restore(); requestAnimationFrame(draw);
+}
+const at = (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.x, y = e.clientY - r.y;
+  let best = null, d = Math.max(R * 1.35, 24); for (const f of fruit) { const q = Math.hypot(f.x - x, f.y - y); if (!f.gone && q < d) { best = f; d = q; } } return best; };
+
+function pick(f) {
+  f.gone = time + 1.8; picked++; taps[juiced ? 'juiced' : 'flat']++; hint();
+  if (!juiced) return;
+  streak = time - lastPick < 1.2 ? streak + 1 : 0; lastPick = time;
+  cam.hit(.5); big.kick(9); juice.sound('pop', { pitch: 1 + Math.min(streak, 14) * .06 }); juice.buzz(15);
+  if (juice.calm()) return;
+  ghosts.push({ x: f.x, y: f.y, t: 0 });
+  for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, v = 180 + Math.random() * 520;
+    bits.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: 4 + Math.random() * 8, color: i % 4 ? f.color : '#fff', t: 0, life: .35 + Math.random() * .3 }); }
+  for (const n of fruit) if (n !== f && Math.hypot(n.x - f.x, n.y - f.y) < R * 4) { n.dir = Math.sign(n.x - f.x); n.push.kick(240); }
+}
+function hint() {
+  const t = juiced
+    ? taps.juiced < 1 ? 'Now tap the fruit again.' : taps.juiced < 8 ? 'Same game. Same tap.' : 'Your app could feel like this.'
+    : taps.flat < 1 ? 'Tap the fruit.' : taps.flat < 4 ? 'It works...' : 'It works. It feels like nothing. Flip the switch.';
+  if ($('hint').textContent !== t) $('hint').textContent = t;
+}
+cv.addEventListener('pointerdown', (e) => { held = at(e); if (held && juiced) juice.sound('tick'); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { held = null; });
+cv.addEventListener('click', (e) => { if (!e.detail && !e.clientX) return; const f = at(e); if (f) pick(f); });
+cv.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); const f = fruit.find((q) => !q.gone); if (f && !e.repeat) pick(f); });
+
+// Every control on the page follows the switch, so the flat page is flat everywhere.
+const FEEL = { mode: 'burst win', sound: 'tick', copy: 'burst coin', gh: 'pop' };
+$('mode').addEventListener('click', () => {
+  juiced = !juiced; document.body.classList.toggle('juiced', juiced);
+  $('mode').setAttribute('aria-checked', juiced);
+  for (const [id, words] of Object.entries(FEEL)) { if (juiced) $(id).dataset.juice = words; else delete $(id).dataset.juice; }
+  $('points').textContent = juiced ? SCORES.juiced : SCORES.flat;
+  if (juiced) taps.juiced = 0;
+  hint();
+});
+$('sound').addEventListener('click', () => { const on = juice.options.muted; juice.options.muted = !on; $('sound').setAttribute('aria-pressed', on); $('sound').textContent = on ? 'Sound on' : 'Sound off'; });
+$('copy').addEventListener('click', async () => {
+  let ok = true; try { await navigator.clipboard.writeText('npx github:reyco1/juiceit install'); } catch { ok = false; getSelection().selectAllChildren(document.querySelector('#get code')); }
+  $('copy').textContent = ok ? 'Copied' : 'Selected'; setTimeout(() => { $('copy').textContent = 'Copy'; }, 1600);
+});
+new ResizeObserver(layout).observe(cv); layout(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>
