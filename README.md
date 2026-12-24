@@ -1,21 +1,12 @@
-# juiceit
+<p align="center"><img src="media/banner.svg" width="100%" alt="juiceit. A fingertip taps the fruit dotting each letter. The fruit bursts and the letters jump."></p>
 
-**Your AI agent can build an app that works. It cannot tell that it feels dead.**
+<h3 align="center">Your AI agent can build an app that works.<br>It cannot tell that it feels dead.</h3>
 
-juiceit gives it a sense of feel. It taps your app, measures what comes back, fixes the flat moments, and hands you the before and after.
+<p align="center">juiceit taps your app, scores how it feels, fixes the flat moments and shows you the before and after.</p>
 
 ![The same three taps in two versions of a fruit picking game. Before: fruit disappears. After: fruit bursts, neighbors jump, sound and haptics fire.](media/orchard.gif)
 
-## Use it
-
-In Claude Code:
-
-```
-/plugin marketplace add reyco1/juiceit
-/plugin install juiceit@juiceit
-```
-
-In Codex, Cursor or Claude Code, from your project folder:
+## Try it
 
 ```
 npx github:reyco1/juiceit install
@@ -23,9 +14,23 @@ npx github:reyco1/juiceit install
 
 Then tell your agent:
 
-> juice this
+> **juice this**
 
-You need Node 20 or newer and Chrome (or `npx playwright install chromium`). Clips also need `ffmpeg`.
+Works with Claude Code, Codex and Cursor. Needs Node 20 or newer and Chrome (or `npx playwright install chromium`). Clips also need `ffmpeg`.
+
+<details>
+<summary>Install as a Claude Code plugin instead</summary>
+
+```
+/plugin marketplace add reyco1/juiceit
+/plugin install juiceit@juiceit
+```
+
+</details>
+
+## What it feels for
+
+<p align="center"><img src="media/checks.svg" width="800" alt="Six checks, each showing a flat control beside a juiced one. Response, 25 points. Press, 15. Motion, 20. Punch, 15. Sound and haptics, 10 plus 5. Restraint, 10."></p>
 
 ## Or run it yourself
 
@@ -57,6 +62,9 @@ For a canvas game, say where to tap: `--do click@400,300` or `--do key:Space`. T
 
 It opens your page twice, with time and randomness frozen so both copies play out identically. Then it taps one of them. **Every pixel that differs is there because of the tap**, even in a game where everything is already moving.
 
+<details>
+<summary>The exact scoring rules</summary>
+
 | Points | Checks |
 | --- | --- |
 | 25 response | Something visible within 50 ms, fading to zero at 200 ms |
@@ -66,6 +74,8 @@ It opens your page twice, with time and randomness frozen so both copies play ou
 | 10 sound | A sound starts within 250 ms |
 | 5 haptics | The phone is asked to vibrate within 250 ms |
 | 10 restraint | It settles within a second, and honors reduced motion |
+
+</details>
 
 ### Checked on switches we did not write
 
@@ -80,6 +90,12 @@ Default switches, one tap each, version 0.1.0 of juiceit:
 | Shoelace 2.20.1 | 49 |
 
 None of them make sound or vibrate, and a switch usually should not, so 85 is the practical ceiling here. This is one control from each library. It is not a ranking of the libraries.
+
+## This README scores 0 / 100
+
+We ran juiceit on the banner at the top. It moves on its own, but tap it and nothing happens, so it gets nothing. GitHub does not let a README react to you, and the tool is not fooled by decoration.
+
+Your app has no such excuse.
 
 ## What the score cannot tell you
 
