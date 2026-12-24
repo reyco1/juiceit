@@ -4,7 +4,7 @@
 
 <p align="center">juiceit taps your app, scores how it feels, fixes the flat moments and shows you the before and after.</p>
 
-![The same three taps in two versions of a fruit picking game. Before: fruit disappears. After: fruit bursts, neighbors jump, sound and haptics fire.](media/orchard.gif)
+<p align="center"><img src="media/orchard.gif" width="100%" alt="The same three taps in two versions of a fruit picking game. Before: fruit disappears. After: fruit bursts, neighbors jump, sound and haptics fire."></p>
 
 ## Try it
 
