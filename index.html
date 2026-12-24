@@ -14,7 +14,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='18' r='12' fill='%23e4572e'/><path d='M16 7 18 2' stroke='%235b3a1e' stroke-width='2.5' stroke-linecap='round'/></svg>">
 <style>
 @font-face { font-family: Lilita; src: url(media/lilita-one.woff2) format('woff2'); font-display: swap; }
-:root { --ink: #4a2c14; --cream: #fbe9c6; --shelf: #e9c98a; --hot: #c9401a; }
+
+:root { color-scheme: only light; --ink: #4a2c14; --cream: #fbe9c6; --shelf: #e9c98a; --hot: #c9401a; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--cream); color: var(--ink); font: 500 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -47,6 +48,20 @@ footer { padding: 0 20px 18px; display: grid; gap: 14px; justify-items: center; 
 button, .link { white-space: nowrap; }
 @media (max-width: 360px) { h1 { font-size: 26px; } header button, .link { font-size: 14px; padding: 0 11px; } #get code { font-size: 12px; } }
 @media (max-height: 620px) { #hint { font-size: 20px; } #score { display: none; } #mode { min-height: 48px; } #track { height: 48px; width: 88px; } #knob { width: 36px; height: 36px; } [aria-checked=true] #knob { transform: translateX(40px); } footer { gap: 8px; padding-bottom: 10px; } }
+@media (min-width: 900px) and (min-height: 480px) {
+  body { display: grid; grid-template: auto 1fr / clamp(400px, 36vw, 720px) 1fr; background: linear-gradient(90deg, #c9401a clamp(400px, 36vw, 720px), var(--cream) 0); }
+  header { padding: clamp(20px, 3vh, 40px) clamp(28px, 3vw, 64px) 0; }
+  h1 { font-size: clamp(36px, 3vw, 56px); color: #fff4dc; }
+  #stage { grid-area: 1 / 2 / 3 / 3; }
+  footer { padding: 0 clamp(28px, 3vw, 64px) clamp(28px, 5vh, 64px); align-content: end; justify-items: start; text-align: left; gap: clamp(16px, 2.6vh, 32px); color: #fff4dc; }
+  #hint { font-size: clamp(44px, min(4.4vw, 9.5vh), 96px); line-height: 1.02; min-height: 0; display: block; }
+  #mode { color: inherit; font-size: clamp(20px, 1.5vw, 28px); min-height: 72px; } #mode b { opacity: .8; width: auto; }
+  #track { width: 136px; height: 72px; border-radius: 36px; background: #7f260c; } #knob { width: 60px; height: 60px; }
+  [aria-checked=true] #track { background: #f3a712; } [aria-checked=true] #knob { transform: translateX(64px); }
+  #score { display: block; font-size: clamp(17px, 1.2vw, 22px); }
+  #get { color: var(--ink); } #get code { font-size: 14px; }
+  :focus-visible { outline-color: #fff4dc; } canvas:focus-visible, #copy:focus-visible { outline-color: var(--ink); }
+}
 </style>
 </head>
 <body>
@@ -63,16 +78,20 @@ button, .link { white-space: nowrap; }
 <script>
 const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
 const COLORS = ['#e4572e', '#f3a712', '#8fb339', '#7b2d59'], SCORES = { flat: 35, juiced: 100 };
-let W, H, R, fruit = [], bits = [], ghosts = [], picked = 0, juiced = false, held = null, streak = 0, lastPick = -9, time = 0, last = 0;
+let W, H, R, K = 1, fruit = [], bits = [], ghosts = [], picked = 0, juiced = false, held = null, streak = 0, lastPick = -9, time = 0, last = 0;
 const taps = { flat: 0, juiced: 0 }, cam = juice.trauma({ max: 12 }), big = juice.spring(1);
 
 function layout() {
   const d = Math.min(devicePixelRatio || 1, 2);
   W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-  const span = Math.min(W - 24, 900), top = 78;
-  const cols = Math.max(3, Math.min(8, Math.floor(span / 88))), rows = Math.max(1, Math.min(5, Math.floor((H - top) / 92)));
-  const gx = span / cols, gy = (H - top) / rows;
-  R = Math.min(38, gx * .4, gy * .34);
+  // Aim for about two dozen fruit, so they grow with the screen instead of getting lost in it.
+  K = innerWidth >= 900 && innerHeight >= 480 ? Math.max(1.01, Math.min(2, H / 520)) : 1;
+  const wide = K > 1, top = 78 * K, span = wide ? W * .93 : Math.min(W - 24, 900);
+  const cell = Math.max(88, Math.min(210, Math.sqrt(span * (H - top) / 24)));
+  const cols = wide ? Math.max(3, Math.round(span / cell - .2)) : Math.max(3, Math.min(8, Math.floor(span / 88)));
+  const rows = Math.max(1, wide ? Math.round((H - top) / cell - .25) : Math.min(5, Math.floor((H - top) / 92)));
+  const gx = span / cols, gy = (H - top - (wide ? 14 * K : 0)) / rows;
+  R = wide ? Math.min(gx * .4, gy * .35) : Math.min(38, gx * .4, gy * .34);
   fruit = [];
   for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) fruit.push({ x: (W - span) / 2 + gx * (q + .5), y: top + gy * (r + .56), row: r,
     color: COLORS[(q * 2 + r * 3 + (q >> 1)) % 4], phase: (q * 7 + r * 5) % 6, gone: 0, born: -9, dir: 0, push: juice.spring(0) });
@@ -92,9 +111,9 @@ function draw(now) {
   g.clearRect(0, 0, W, H); g.save();
   const { x, y } = cam.step(dt); g.translate(x, y);
   g.fillStyle = '#e9c98a';
-  for (const y0 of new Set(fruit.map((f) => f.y))) { g.beginPath(); g.roundRect(fruit[0].x - R * 1.4, y0 + R + 2, W - 2 * (fruit[0].x - R * 1.4), 8, 4); g.fill(); }
+  for (const y0 of new Set(fruit.map((f) => f.y))) { g.beginPath(); g.roundRect(fruit[0].x - R * 1.4, y0 + R + 2, W - 2 * (fruit[0].x - R * 1.4), R * .22, R * .11); g.fill(); }
   const s = big.step(dt);
-  g.save(); g.translate(W / 2, 42); g.scale(s, s); g.fillStyle = '#4a2c14'; g.font = '46px Lilita, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(picked, 0, 0); g.restore();
+  g.save(); g.translate(W / 2, 42 * K); g.scale(s, s); g.fillStyle = '#4a2c14'; g.font = `${46 * K}px Lilita, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(picked, 0, 0); g.restore();
   for (const f of fruit) {
     const p = f.push.step(dt);
     if (f.gone) { if (time < f.gone) continue; f.gone = 0; f.born = juiced && !juice.calm() ? time : -9; }
@@ -121,9 +140,9 @@ function pick(f) {
   cam.hit(.5); big.kick(9); juice.sound('pop', { pitch: 1 + Math.min(streak, 14) * .06 }); juice.buzz(15);
   if (juice.calm()) return;
   ghosts.push({ x: f.x, y: f.y, t: 0 });
-  for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, v = 180 + Math.random() * 520;
-    bits.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: 4 + Math.random() * 8, color: i % 4 ? f.color : '#fff', t: 0, life: .35 + Math.random() * .3 }); }
-  for (const n of fruit) if (n !== f && Math.hypot(n.x - f.x, n.y - f.y) < R * 4) { n.dir = Math.sign(n.x - f.x); n.push.kick(240); }
+  for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, u = R / 36, v = (180 + Math.random() * 520) * u;
+    bits.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120 * u, r: (4 + Math.random() * 8) * u, color: i % 4 ? f.color : '#fff', t: 0, life: .35 + Math.random() * .3 }); }
+  for (const n of fruit) if (n !== f && Math.hypot(n.x - f.x, n.y - f.y) < R * 4) { n.dir = Math.sign(n.x - f.x); n.push.kick(240 * R / 36); }
 }
 function hint() {
   const t = juiced
